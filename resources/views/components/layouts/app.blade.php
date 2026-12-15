@@ -6,7 +6,7 @@
     $nav = [
         ['route' => 'dashboard', 'label' => 'Overview', 'icon' => 'home'],
         ['route' => null, 'label' => 'Pages', 'icon' => 'pages'],
-        ['route' => null, 'label' => 'Page types', 'icon' => 'types'],
+        ['route' => 'page-types', 'label' => 'Page types', 'icon' => 'types'],
         ['route' => null, 'label' => 'Data', 'icon' => 'data'],
         ['route' => null, 'label' => 'Websites', 'icon' => 'sites'],
     ];
@@ -61,14 +61,14 @@
         <nav style="display:grid;gap:2px">
             @foreach ($nav as $item)
                 @if ($item['route'])
-                    <a class="nav-item" href="{{ route($item['route']) }}" @if(request()->routeIs($item['route'])) aria-current="page" @endif><x-icon :name="$item['icon']"/>{{ $item['label'] }}</a>
+                    <a class="nav-item" href="{{ route($item['route']) }}" @if(request()->routeIs($item['route'], $item['route'].'.*')) aria-current="page" @endif><x-icon :name="$item['icon']"/>{{ $item['label'] }}</a>
                 @else
                     <span class="nav-item" aria-disabled="true"><x-icon :name="$item['icon']"/>{{ $item['label'] }}<span class="soon">Soon</span></span>
                 @endif
             @endforeach
             <div class="group-label">Workspace</div>
             @foreach ($workspaceNav as $item)
-                <a class="nav-item" href="{{ route($item['route']) }}" @if(request()->routeIs($item['route'])) aria-current="page" @endif><x-icon :name="$item['icon']"/>{{ $item['label'] }}</a>
+                <a class="nav-item" href="{{ route($item['route']) }}" @if(request()->routeIs($item['route'], $item['route'].'.*')) aria-current="page" @endif><x-icon :name="$item['icon']"/>{{ $item['label'] }}</a>
             @endforeach
         </nav>
 

@@ -288,3 +288,64 @@ select.input { padding-right: 32px; }
     table.stack td:first-child { grid-column: 1 / -1; }
     table.stack td.n { text-align: right; }
 }
+
+/* ---------- page-type builder ---------- */
+.tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--border); margin-bottom: var(--gap); overflow-x: auto; }
+.tabs button { position: relative; display: inline-flex; align-items: center; padding: 10px 0; border: 0; background: none; color: var(--muted); white-space: nowrap; cursor: pointer; transition: color var(--t-hover) ease; }
+.tabs button:hover { color: var(--text); }
+.tabs button[aria-selected="true"] { color: var(--text); font-weight: 500; }
+.tabs button[aria-selected="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--text); }
+
+.builder { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: var(--gap); align-items: start; }
+.builder-main { border: 0; padding: 0; margin: 0; min-width: 0; }
+.builder-main[disabled] .input { background: var(--raised); color: var(--muted); }
+.rail { position: sticky; top: 16px; min-width: 0; }
+.lead-line { color: var(--muted); margin-bottom: 16px; max-width: 70ch; }
+
+.stack-list { display: grid; gap: 12px; }
+.item { padding: 16px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); }
+.item-row { display: flex; gap: 12px; align-items: flex-start; }
+.item-row + .item-row, .item-row + .field, .item .field + .item-foot, .item-row + .item-foot { margin-top: 12px; }
+.item-row > .field { flex: 1 1 0; min-width: 0; margin-top: 0; }
+.item-row > .field.grow-2 { flex: 2 1 0; }
+.item-row > .field.narrow { flex: 0 0 120px; }
+.item .field + .field { margin-top: 0; }
+.item > .field { margin-top: 12px; }
+.item-foot { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding-top: 12px; border-top: 1px solid var(--rule); }
+.item-foot .check { font-size: 14px; }
+.text-action[disabled] { color: var(--faint); cursor: default; text-decoration: none; }
+
+.token-input { display: flex; align-items: center; gap: 4px; color: var(--muted); font-family: var(--font-mono); }
+.token-input .input { flex: 1; min-width: 0; }
+textarea.input { height: auto; min-height: 40px; padding: 9px 12px; line-height: 20px; resize: vertical; }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: end; }
+.two .field + .field { margin-top: 0; }
+.switch-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 10px 0; }
+.switch-row + .switch-row { border-top: 1px solid var(--rule); }
+.switch-row .switch { flex: none; margin-top: 2px; }
+.switch { appearance: none; width: 32px; height: 20px; border-radius: 999px; background: var(--control); position: relative; cursor: pointer; transition: background-color var(--t-ui) ease; }
+.switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform var(--t-ui) var(--ease-out); }
+.switch:checked { background: var(--text); }
+.switch:checked::after { transform: translateX(12px); }
+
+.snippet { padding: 12px; border-radius: var(--radius-control); background: var(--raised); }
+.snippet-url { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.snippet-title { margin: 4px 0 2px; font-size: 16px; line-height: 22px; color: var(--accent); }
+.page-outline { margin: 8px 0 0; padding: 0; list-style: none; counter-reset: o; }
+.page-outline li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--rule); }
+.page-outline li span:first-child { min-width: 0; }
+details.prompt summary { cursor: pointer; font-weight: 500; }
+details.prompt pre { margin-top: 8px; max-height: 360px; overflow: auto; padding: 12px; border-radius: var(--radius-control); background: var(--raised); font: 12px/18px var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+@media (max-width: 1180px) {
+    .builder { grid-template-columns: minmax(0, 1fr); }
+    .rail { position: static; order: -1; }
+}
+@media (max-width: 640px) {
+    .item-row { flex-direction: column; }
+    .item-row > .field, .item-row > .field.narrow { flex: 1 1 auto; width: 100%; }
+    .two { grid-template-columns: minmax(0, 1fr); }
+    .tabs { gap: 18px; }
+}
+.item-actions { display: inline-flex; gap: 16px; margin-left: auto; }
+.page-outline li .meta { white-space: nowrap; }

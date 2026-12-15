@@ -14,6 +14,11 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'workspace' => \App\Http\Middleware\SetCurrentWorkspace::class,
         ]);
+        // The workspace must be known before route models ({pageType}) are looked up: they are filtered by it.
+        $middleware->prependToPriorityList(
+            before: \Illuminate\Routing\Middleware\SubstituteBindings::class,
+            prepend: \App\Http\Middleware\SetCurrentWorkspace::class,
+        );
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

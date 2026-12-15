@@ -4,6 +4,10 @@ namespace Database\Seeders;
 
 use App\Enums\Role;
 use App\Models\ActivityLog;
+use App\Models\PageType;
+use App\PageTypes\PageTypeSchema;
+use App\PageTypes\Starters;
+use App\Support\CurrentWorkspace;
 use App\Models\User;
 use App\Models\Workspace;
 use Illuminate\Database\Seeder;
@@ -49,6 +53,33 @@ class DemoSeeder extends Seeder
             $log = ActivityLog::record($action, $text, [], $ws, $by);
             $log->forceFill(['created_at' => now()->subDays($daysAgo)->setTime(9 + $daysAgo, 14)])->save();
         }
+
+        app(CurrentWorkspace::class)->run($ws, function () use ($daniel) {
+            $solar = Starters::get('service_city');
+            $solar['name'] = 'Solar installation in a town';
+            $solar['description'] = 'Home solar panels and batteries, one page per town we cover.';
+            $solar['status'] = 'active';
+            $solar['url_pattern'] = '/solar-panels/{city}/';
+            $solar['fields'][0]['example'] = 'Solar panel installation';
+            $solar['fields'][1]['example'] = 'Exeter';
+            $solar['fields'][2]['example'] = 'Exeter, Topsham, Exmouth, Crediton';
+            $solar['fields'][3]['example'] = "Many Exeter homes have south-facing slate roofs\nParts of the city centre are conservation areas where panels need planning consent";
+            $solar['fields'][4]['example'] = "MCS certified installers\nEvery quote includes a roof survey and shading check";
+            $solar['fields'][5]['example'] = 'usually 4 to 6 weeks from survey to switch-on';
+            $solar['seo']['keyword_pattern'] = 'solar panels {city}';
+            $solar['writing']['about'] = 'Coastal Solar Ltd fits solar panels and home batteries across Devon and Cornwall.';
+            $solar['rules']['banned_words'] = ['free electricity', 'pays for itself'];
+
+            $product = Starters::get('product_industry');
+            $product['name'] = 'Battery for a business type';
+
+            foreach ([$solar, $product] as $data) {
+                $t = new PageType(PageTypeSchema::normalize($data));
+                $t->created_by = $t->updated_by = $daniel->id;
+                $t->save();
+            }
+        });
+        ActivityLog::record('page_type.created', 'Created the page type Solar installation in a town', [], $ws, $daniel);
 
         $second = Workspace::createFor($priya, 'Harbour Kitchens', 'Europe/London');
         ActivityLog::record('workspace.created', 'Created the workspace Harbour Kitchens', [], $second, $priya);
