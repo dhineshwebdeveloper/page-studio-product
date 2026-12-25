@@ -44,13 +44,13 @@
                     <tr wire:key="pt-{{ $t->id }}">
                         <td>
                             <a href="{{ route('page-types.edit', $t) }}" style="font-weight:500">{{ $t->name }}</a>
-                            @if ($t->description)<span class="sub truncate" style="max-width:40ch">{{ $t->description }}</span>@endif
+                            @if ($t->description)<span class="sub truncate" style="max-width:24ch">{{ $t->description }}</span>@endif
                         </td>
                         <td class="mono" style="font-size:13px;color:var(--muted)">{{ $t->url_pattern }}</td>
                         <td class="n num hide-sm">{{ count($t->fields) }}</td>
                         <td class="n num hide-sm">{{ count($t->sections) }}</td>
                         <td>@if ($t->isActive())<span class="pill pos">Active</span>@else<span class="pill">Draft</span>@endif</td>
-                        <td class="hide-sm" style="color:var(--muted)">{{ $t->updated_at->timezone($tz)->format('j M Y') }}@if($t->editor) · {{ $t->editor->name }}@endif<span class="sub">Version {{ $t->version }}</span></td>
+                        <td class="hide-sm date" style="color:var(--muted)">{{ $t->updated_at->timezone($tz)->format('j M Y') }}<span class="sub">Version {{ $t->version }}@if($t->editor), {{ $t->editor->name }}@endif</span></td>
                         <td class="n" style="white-space:nowrap">
                             <a class="text-action" href="{{ route('page-types.edit', $t) }}">{{ $canManage ? 'Edit' : 'View' }}</a>
                             @if ($canManage)

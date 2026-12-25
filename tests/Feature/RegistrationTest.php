@@ -2,6 +2,7 @@
 
 use App\Models\ActivityLog;
 use App\Models\User;
+use App\Models\Workspace;
 use App\Support\CurrentWorkspace;
 
 it('shows the sign up screen', function () {
@@ -42,7 +43,22 @@ it('needs a company name and accepted terms', function () {
 
 it('asks new users to verify their email before the dashboard', function () {
     $user = User::factory()->unverified()->create();
-    \App\Models\Workspace::createFor($user, 'Unverified Co');
+    Workspace::createFor($user, 'Unverified Co');
 
     $this->actingAs($user)->get('/dashboard')->assertRedirect('/email/verify');
+});
+
+it('lets a new user confirm without email only on a computer without a mail service', function () {
+    $user = User::factory()->unverified()->create();
+    config(['mail.default' => 'log']);
+    $this->actingAs($user)->get('/email/verify')->assertOk()->assertSee('We sent a link')->assertDontSee('Confirm and continue');
+
+    app()->detectEnvironment(fn () => 'local');
+    $page = $this->get('/email/verify')->assertOk()->assertSee('no email was sent')->getContent();
+    preg_match('/href="([^"]*email\/verify\/[^"]*)"/', $page, $m);
+    $this->get(html_entity_decode($m[1]))->assertRedirect();
+    expect($user->fresh()->hasVerifiedEmail())->toBeTrue();
+
+    config(['mail.default' => 'smtp']);
+    $this->actingAs(User::factory()->unverified()->create())->get('/email/verify')->assertDontSee('Confirm and continue');
 });

@@ -15,7 +15,7 @@
         <x-field name="password" label="Password" type="password" autocomplete="new-password" hint="At least 8 characters." required />
         <x-field name="password_confirmation" label="Repeat password" type="password" autocomplete="new-password" required />
         <div class="field" style="margin-top:16px">
-            <label class="check" style="font-weight:400"><input type="checkbox" name="terms" value="1" @checked(old('terms'))> <span>I accept the terms of service and the privacy policy.</span></label>
+            <label class="check" style="font-weight:400"><input type="checkbox" name="terms" value="1" @checked(old('terms'))> <span>I accept the <a href="{{ route('terms') }}" target="_blank" style="text-decoration:underline">terms of service</a> and the <a href="{{ route('privacy') }}" target="_blank" style="text-decoration:underline">privacy policy</a>.</span></label>
             @error('terms')<p class="error">{{ $message }}</p>@enderror
         </div>
         <button class="btn primary wide" type="submit" style="margin-top:20px">Create account</button>

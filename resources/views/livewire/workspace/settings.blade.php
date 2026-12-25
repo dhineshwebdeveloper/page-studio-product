@@ -28,7 +28,7 @@
 
     @if ($canDelete)
     <div class="settings-row">
-        <div><h2>Delete workspace</h2><p class="desc">Removes the workspace for everyone in it: team, settings and pages. Your account stays.</p></div>
+        <div><h2>Delete workspace</h2><p class="desc">Closes the workspace for everyone in it: team, settings and pages. Keys and website sign-ins are erased at once, the rest after {{ config('studio.keep_deleted_days') }} days. Pages on your website and your account stay.</p></div>
         <form class="settings-panel" wire:submit="deleteWorkspace">
             <div class="field">
                 <label for="ws-del">Type <b>{{ $name }}</b> to confirm</label>

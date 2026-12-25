@@ -194,7 +194,8 @@
                     <div class="field"><label for="w-about">About your company</label><textarea id="w-about" class="input" rows="3" wire:model.live="form.writing.about" placeholder="What you do, since when, where. Facts only."></textarea></div>
                     <div class="field"><label for="w-aud">Readers</label><input id="w-aud" class="input" wire:model.live="form.writing.audience"></div>
                     <div class="field"><label for="w-voice">Voice</label><textarea id="w-voice" class="input" rows="2" wire:model.live="form.writing.voice"></textarea></div>
-                    <div class="field"><label for="w-lang">Language</label><input id="w-lang" class="input" style="max-width:240px" wire:model.live="form.writing.language"></div>
+                    <div class="field"><label for="w-lang">Language</label><input id="w-lang" class="input" style="max-width:240px" wire:model.live="form.writing.language">
+                        @if (! str_starts_with(mb_strtolower(trim($form['writing']['language'] ?? '')), 'english'))<p class="hint">The checks for boasts, promises, delivery times and unproven claims know English words only. In this language numbers, facts, length, copies and your banned words are checked; read the rest with extra care.</p>@endif</div>
                     <div class="field"><label for="w-extra">One more instruction</label><textarea id="w-extra" class="input" rows="2" wire:model.live="form.writing.extra" placeholder="For example: write prices in pounds with VAT included."></textarea></div>
                 </div>
             </div>
@@ -210,6 +211,8 @@
                         'no_promises' => ['No promises', '"Guaranteed", "always on time", "never late", "risk-free".'],
                         'delivery_times_need_data' => ['Times only from the data', 'Delivery or response times only when the row gives one, and always with "usually".'],
                         'claims_need_data' => ['Claims only from the data', 'Certificates, standards, warranties, fire ratings only when the row names them.'],
+                        'numbers_need_data' => ['Numbers only from the data', 'A size, price or year that is not in the row is taken out.'],
+                        'no_long_dashes' => ['No long dashes', 'They read as AI writing. Commas, full stops and hyphens take their place.'],
                     ] as $k => [$t, $d])
                         <div class="switch-row">
                             <div><label for="r-{{ $k }}" style="font-weight:500">{{ $t }}</label><p class="hint">{{ $d }}</p></div>
@@ -220,6 +223,33 @@
                         <label for="r-banned">Banned words</label>
                         <textarea id="r-banned" class="input" rows="3" wire:model.live="form.rules.banned_words" aria-describedby="r-banned-h"></textarea>
                         <p class="hint" id="r-banned-h">One per line or separated by commas. Competitor names, words your sector cannot use.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="settings-row">
+                <div><h2>Found by Google and AI</h2><p class="desc">What helps search engines, ChatGPT and other assistants to find a page and quote it.</p></div>
+                <div class="settings-panel">
+                    @foreach ([
+                        'keyword_placed' => ['Focus keyword in the right places', 'Word for word in the title, the description and the first question.'],
+                        'google_questions' => ['Questions people really ask', 'At least half come from Google searches about the subject, not from the AI.'],
+                        'second_look' => ['Second look by the AI', 'It reads the page again as a strict editor and corrects it. One or two more requests on your AI account for each page.'],
+                    ] as $k => [$t, $d])
+                        <div class="switch-row">
+                            <div><label for="r-{{ $k }}" style="font-weight:500">{{ $t }}</label><p class="hint">{{ $d }}</p></div>
+                            <input id="r-{{ $k }}" type="checkbox" class="switch" wire:model.live="form.rules.{{ $k }}">
+                        </div>
+                    @endforeach
+                    <div class="field" style="margin-top:16px">
+                        <label for="r-about">Every question and answer is about</label>
+                        <select id="r-about" class="input" wire:model.live="form.rules.about_field" aria-describedby="r-about-h">
+                            <option value="">Not checked</option>
+                            @foreach ($form['fields'] as $f)
+                                @if (($f['key'] ?? '') !== '' && ($f['type'] ?? '') === 'text')
+                                    <option value="{{ $f['key'] }}">{{ $f['label'] }}</option>
+                                @endif
+                            @endforeach
+                        </select>
+                        <p class="hint" id="r-about-h">For city pages, choose the city. Answers that would fit any city are sent back.</p>
                     </div>
                 </div>
             </div>

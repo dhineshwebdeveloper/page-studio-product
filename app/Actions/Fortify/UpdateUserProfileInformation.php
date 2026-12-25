@@ -3,7 +3,9 @@
 namespace App\Actions\Fortify;
 
 use App\Models\User;
+use App\Notifications\EmailChanged;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -30,7 +32,9 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
                 'max:255',
                 Rule::unique('users')->ignore($user->id),
             ],
-        ])->validateWithBag('updateProfileInformation');
+            // Whoever holds the email address can set a new password, so a borrowed screen must not be enough.
+            'current_password' => [Rule::requiredIf(($input['email'] ?? '') !== $user->email), 'nullable', 'current_password'],
+        ], ['current_password.required' => 'Type your password to change the email address.', 'current_password.current_password' => 'This is not your password.'])->validateWithBag('updateProfileInformation');
 
         if ($input['email'] !== $user->email &&
             $user instanceof MustVerifyEmail) {
@@ -50,6 +54,7 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
      */
     protected function updateVerifiedUser(User $user, array $input): void
     {
+        $old = $user->email;
         $user->forceFill([
             'name' => $input['name'],
             'email' => $input['email'],
@@ -57,5 +62,6 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
         ])->save();
 
         $user->sendEmailVerificationNotification();
+        Notification::route('mail', $old)->notify(new EmailChanged($user->email));
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Enums\Role;
 use App\Support\CurrentWorkspace;
 use Closure;
 use Illuminate\Http\Request;
@@ -23,13 +24,14 @@ class SetCurrentWorkspace
 
         $workspace = $workspaces->firstWhere('id', $user->current_workspace_id) ?? $workspaces->first();
         if (! $workspace) {
-            return redirect()->route('workspaces.create');
+            // The own account can be changed and deleted without a company too.
+            return $request->routeIs('profile', 'profile.delete') ? $next($request) : redirect()->route('workspaces.create');
         }
         if ($workspace->id !== $user->current_workspace_id) {
             $user->forceFill(['current_workspace_id' => $workspace->id])->save();
         }
 
-        $this->current->set($workspace, \App\Enums\Role::from($workspace->pivot->role));
+        $this->current->set($workspace, Role::from($workspace->pivot->role));
         view()->share('currentWorkspace', $workspace);
         view()->share('userWorkspaces', $workspaces);
 

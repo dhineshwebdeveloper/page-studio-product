@@ -61,6 +61,12 @@ class PageTypeSchema
             'no_promises' => true,
             'delivery_times_need_data' => true,
             'claims_need_data' => true,
+            'numbers_need_data' => true,
+            'keyword_placed' => true,
+            'no_long_dashes' => true,
+            'google_questions' => true,
+            'second_look' => false,
+            'about_field' => '',
             'banned_words' => [],
         ];
     }
@@ -74,13 +80,25 @@ class PageTypeSchema
     }
 
     /** Fill a pattern from a row. $slug: each value becomes a URL part ("Leeds City" -> "leeds-city"). */
+    /** A value as part of an address: "1.5 ton" is not "15 ton", and a name in Tamil or Hindi is written in Latin letters. */
+    public static function slug(string $v): string
+    {
+        $v = preg_replace('/(?<=\d),(?=\d{2,3}(?:,\d{2,3})*(?!\d))/', '', RuleChecker::digits($v)); // 1,00,000
+        $v = preg_replace('/(?<=\d)[.,](?=\d)/', '-', $v);
+        if (preg_match('/[^\p{Latin}\p{Cyrillic}\p{Greek}\p{Arabic}\p{Hebrew}\p{Common}\p{Inherited}]/u', $v) && class_exists(\Transliterator::class)) {
+            $v = \Transliterator::create('Any-Latin; Latin-ASCII')?->transliterate($v) ?: $v;
+        }
+
+        return Str::slug($v);
+    }
+
     public static function fill(string $pattern, array $values, bool $slug = false): string
     {
         return preg_replace_callback('/\{([a-z][a-z0-9_]*)\}/', function ($m) use ($values, $slug) {
             $v = $values[$m[1]] ?? '';
             $v = is_array($v) ? implode(', ', $v) : (string) $v;
 
-            return $slug ? Str::slug($v) : $v;
+            return $slug ? self::slug($v) : $v;
         }, $pattern);
     }
 
@@ -249,9 +267,10 @@ class PageTypeSchema
         $r['keyword_max_uses'] = self::int($r['keyword_max_uses'], 1, 50);
         $r['faq_answer_min_words'] = self::int($r['faq_answer_min_words'], 0, 200);
         $r['facts_required'] = self::int($r['facts_required'], 0, 20);
-        foreach (['no_hype', 'no_promises', 'delivery_times_need_data', 'claims_need_data'] as $b) {
+        foreach (['no_hype', 'no_promises', 'delivery_times_need_data', 'claims_need_data', 'numbers_need_data', 'keyword_placed', 'no_long_dashes', 'google_questions', 'second_look'] as $b) {
             $r[$b] = (bool) $r[$b];
         }
+        $r['about_field'] = in_array($r['about_field'], $keys, true) ? $r['about_field'] : '';
         $banned = is_array($r['banned_words']) ? $r['banned_words'] : preg_split('/[\r\n,]+/', (string) $r['banned_words']);
         $r['banned_words'] = array_slice(array_values(array_unique(array_filter(array_map(fn ($b) => mb_substr(trim((string) $b), 0, 60), $banned), 'strlen'))), 0, 200);
         if ($r['facts_required'] > 0 && ! collect($out['fields'])->contains('is_fact', true)) {

@@ -4,9 +4,12 @@ namespace App\Livewire\Team;
 
 use App\Actions\Team\InviteMember;
 use App\Enums\Role;
+use App\Livewire\Concerns\LimitsUse;
 use App\Models\ActivityLog;
 use App\Models\User;
 use App\Support\CurrentWorkspace;
+use App\Support\Mailing;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -14,9 +17,14 @@ use Livewire\Component;
 #[Title('Team')]
 class Members extends Component
 {
+    use LimitsUse;
+
     public string $email = '';
 
     public string $role = 'editor';
+
+    /** The link of the invite just made, to send it another way. Shown once: only its fingerprint is kept. */
+    public string $link = '';
 
     public function invite(InviteMember $inviter): void
     {
@@ -26,10 +34,13 @@ class Members extends Component
             'role' => ['required', Rule::in(array_map(fn ($r) => $r->value, Role::assignable()))],
         ]);
 
-        $inviter->handle($this->workspace(), auth()->user(), $this->email, Role::from($this->role));
+        if ($this->tooOften('invite', 30, 3600) || $this->tooOften('invite-to', 4, 86400, mb_strtolower(trim($this->email)))) {
+            return;
+        }
+        $this->link = route('invitations.show', $inviter->handle($this->workspace(), auth()->user(), $this->email, Role::from($this->role))->plainToken);
         $this->reset('email');
         $this->role = 'editor';
-        $this->dispatch('notify', message: 'Invite sent.');
+        $this->dispatch('notify', message: Mailing::isOff() ? 'Invite made. Send the link yourself.' : 'Invite sent.');
     }
 
     public function changeRole(int $userId, string $role): void
@@ -43,6 +54,22 @@ class Members extends Component
         $this->workspace()->members()->updateExistingPivot($member->id, ['role' => $new->value]);
         ActivityLog::record('team.role_changed', "Changed {$member->name} to {$new->label()}", ['user_id' => $member->id, 'role' => $new->value]);
         $this->dispatch('notify', message: "{$member->name} is now {$new->label()}.");
+    }
+
+    /** Hand the company over. The old owner stays as an admin. */
+    public function makeOwner(int $userId): void
+    {
+        $this->authorize('workspace.delete');
+        $member = $this->member($userId);
+        abort_if($member->id === auth()->id(), 403);
+
+        DB::transaction(function () use ($member) {
+            $this->workspace()->members()->updateExistingPivot(auth()->id(), ['role' => Role::Admin->value]);
+            $this->workspace()->members()->updateExistingPivot($member->id, ['role' => Role::Owner->value]);
+            $this->workspace()->forceFill(['owner_id' => $member->id])->save();
+        });
+        ActivityLog::record('team.owner_changed', "Made {$member->name} the owner", ['user_id' => $member->id]);
+        $this->redirectRoute('team');
     }
 
     public function removeMember(int $userId): void
@@ -75,8 +102,11 @@ class Members extends Component
     {
         $this->authorize('team.manage');
         $invite = $this->workspace()->invitations()->findOrFail($inviteId);
-        $inviter->handle($this->workspace(), auth()->user(), $invite->email, $invite->role);
-        $this->dispatch('notify', message: "A new invite was sent to {$invite->email}.");
+        if ($this->tooOften('invite', 30, 3600) || $this->tooOften('invite-to', 4, 86400, $invite->email)) {
+            return;
+        }
+        $this->link = route('invitations.show', $inviter->handle($this->workspace(), auth()->user(), $invite->email, $invite->role)->plainToken);
+        $this->dispatch('notify', message: Mailing::isOff() ? "A new link for {$invite->email} was made. Send it yourself." : "A new invite was sent to {$invite->email}.");
     }
 
     public function revokeInvite(int $inviteId): void

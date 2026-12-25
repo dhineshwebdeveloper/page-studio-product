@@ -27,6 +27,11 @@ class Starters
                 'summary' => 'One page per product and the industry that uses it: "Cold room panels for dairy plants".',
                 'data' => self::productIndustry(),
             ],
+            'guide' => [
+                'name' => 'Article or guide',
+                'summary' => 'One page per subject that people search for: "What a new boiler costs". The content plan uses it.',
+                'data' => self::guide(),
+            ],
             'blank' => [
                 'name' => 'Start from blank',
                 'summary' => 'Two fields and one section. Build the rest yourself.',
@@ -71,6 +76,7 @@ class Starters
                 'title_max' => 60, 'description_max' => 155,
             ],
             'sections' => [
+                ['key' => 'short', 'heading' => 'In short', 'kind' => 'text', 'min_words' => 45, 'max_words' => 60, 'items' => 0, 'instructions' => 'One paragraph that answers a person who searches for {service} in {city}: what {company} does there and the one or two facts from DATA that matter most.'],
                 ['key' => 'intro', 'heading' => '{service} in {city}', 'kind' => 'text', 'min_words' => 120, 'max_words' => 180, 'items' => 0, 'instructions' => 'Open with what the customer needs and how you help in {city}. Mention the areas covered. Use at least one local fact.'],
                 ['key' => 'local', 'heading' => 'Working in {city}', 'kind' => 'text', 'min_words' => 150, 'max_words' => 220, 'items' => 0, 'instructions' => 'How the local facts change the job: homes, buildings, water, access. Only use facts from DATA.'],
                 ['key' => 'process', 'heading' => 'How the job works', 'kind' => 'list', 'min_words' => 0, 'max_words' => 0, 'items' => 5, 'instructions' => 'The steps from first call to finished job, one short sentence each. Mention timing only as given in DATA, with "usually".'],
@@ -84,7 +90,7 @@ class Starters
                 'language' => 'English',
                 'extra' => '',
             ],
-            'rules' => array_merge(PageTypeSchema::defaultRules(), ['min_words' => 650, 'facts_required' => 2]),
+            'rules' => array_merge(PageTypeSchema::defaultRules(), ['min_words' => 650, 'facts_required' => 2, 'about_field' => 'city']),
         ];
     }
 
@@ -110,6 +116,7 @@ class Starters
                 'title_max' => 60, 'description_max' => 155,
             ],
             'sections' => [
+                ['key' => 'short', 'heading' => 'In short', 'kind' => 'text', 'min_words' => 45, 'max_words' => 60, 'items' => 0, 'instructions' => 'One paragraph that answers a person who searches for {product} in {city}: what {company} supplies there and the one or two facts from DATA that matter most.'],
                 ['key' => 'intro', 'heading' => '{product} for {city}', 'kind' => 'text', 'min_words' => 120, 'max_words' => 180, 'items' => 0, 'instructions' => 'Who in {city} buys this product and why. Use one local fact and one product fact.'],
                 ['key' => 'local', 'heading' => 'Where it is used in {city}', 'kind' => 'text', 'min_words' => 150, 'max_words' => 220, 'items' => 0, 'instructions' => 'Kinds of buildings and buyers in {city} that use the product, from the local facts.'],
                 ['key' => 'options', 'heading' => 'Options and sizes', 'kind' => 'list', 'min_words' => 0, 'max_words' => 0, 'items' => 5, 'instructions' => 'Only options listed in the product facts.'],
@@ -123,7 +130,7 @@ class Starters
                 'language' => 'English',
                 'extra' => '',
             ],
-            'rules' => array_merge(PageTypeSchema::defaultRules(), ['min_words' => 650, 'facts_required' => 2]),
+            'rules' => array_merge(PageTypeSchema::defaultRules(), ['min_words' => 650, 'facts_required' => 2, 'about_field' => 'city']),
         ];
     }
 
@@ -149,6 +156,7 @@ class Starters
                 'title_max' => 60, 'description_max' => 155,
             ],
             'sections' => [
+                ['key' => 'short', 'heading' => 'In short', 'kind' => 'text', 'min_words' => 45, 'max_words' => 60, 'items' => 0, 'instructions' => 'One paragraph that answers a person who searches for {product} for {industry}: what they need and the one or two facts from DATA that matter most.'],
                 ['key' => 'problem', 'heading' => 'What {industry} need from {product}', 'kind' => 'text', 'min_words' => 140, 'max_words' => 200, 'items' => 0, 'instructions' => 'The needs and rules of the industry, from DATA.'],
                 ['key' => 'fit', 'heading' => 'How the product meets them', 'kind' => 'list', 'min_words' => 0, 'max_words' => 0, 'items' => 5, 'instructions' => 'Match each need to a product fact. Never claim a standard that is not in DATA.'],
                 ['key' => 'choosing', 'heading' => 'Choosing the right specification', 'kind' => 'text', 'min_words' => 120, 'max_words' => 180, 'items' => 0, 'instructions' => 'What to decide and why. Give no recommendation that DATA does not support.'],
@@ -163,6 +171,51 @@ class Starters
             ],
             'rules' => array_merge(PageTypeSchema::defaultRules(), ['min_words' => 600, 'facts_required' => 2]),
         ];
+    }
+
+    /** Fields that the briefs of the content plan fill: see fromIdea(). */
+    private static function guide(): array
+    {
+        return [
+            'name' => 'Article or guide',
+            'description' => 'One page per subject, planned from real searches.',
+            'status' => 'draft',
+            'url_pattern' => '/{topic}/',
+            'fields' => [
+                ['key' => 'topic', 'label' => 'Title', 'type' => 'text', 'required' => true, 'is_fact' => false, 'hint' => 'The subject of the page, as a reader would put it.', 'example' => 'What a new boiler costs'],
+                ['key' => 'search', 'label' => 'Main search', 'type' => 'text', 'required' => true, 'is_fact' => false, 'hint' => 'What people type into Google to find this page.', 'example' => 'new boiler cost'],
+                ['key' => 'points', 'label' => 'Points to cover', 'type' => 'list', 'required' => true, 'is_fact' => false, 'hint' => 'One per line.', 'example' => "What the price is made of\nHow the size of the home changes it\nWhat fitting adds"],
+                ['key' => 'questions', 'label' => 'Questions to answer', 'type' => 'list', 'required' => false, 'is_fact' => false, 'hint' => 'One per line.', 'example' => "How long does fitting take?\nCan I keep my old radiators?"],
+                ['key' => 'facts', 'label' => 'Your facts', 'type' => 'list', 'required' => true, 'is_fact' => true, 'hint' => 'Prices, experience, numbers and examples only you have. One per line. The page says nothing that is not here or general knowledge.', 'example' => "A new combi boiler with fitting costs from £2,200 with us\nWe fitted 140 boilers in the last year"],
+            ],
+            'seo' => [
+                'h1_pattern' => '{topic}',
+                'title_pattern' => '{topic} | {company}',
+                'description_hint' => 'Answer the main search in one plain sentence and say what else the page tells.',
+                'keyword_pattern' => '{search}',
+                'title_max' => 60, 'description_max' => 155,
+            ],
+            'sections' => [
+                ['key' => 'short', 'heading' => 'In short', 'kind' => 'text', 'min_words' => 50, 'max_words' => 90, 'items' => 0, 'instructions' => 'Answer the main search at once, with the most useful fact from DATA.'],
+                ['key' => 'detail', 'heading' => 'What you should know', 'kind' => 'text', 'min_words' => 300, 'max_words' => 600, 'items' => 0, 'instructions' => 'Take the points to cover one after another, at least one paragraph for each. Support them with the facts from DATA.'],
+                ['key' => 'steps', 'heading' => 'What to do next', 'kind' => 'list', 'min_words' => 0, 'max_words' => 0, 'items' => 4, 'instructions' => 'Practical steps for the reader, one short sentence each. The last one is how to reach {company}.'],
+                array_merge(self::faq(5), ['instructions' => 'Begin with the questions in DATA. Answer each in 2 to 4 sentences, only from DATA and general knowledge of the trade. Never invent prices, dates or guarantees.']),
+            ],
+            'writing' => [
+                'about' => '',
+                'voice' => 'Plain, specific and friendly, like an expert who explains it to a customer. Short sentences. No marketing hype.',
+                'audience' => 'People who search for this subject and want a straight answer.',
+                'language' => 'English',
+                'extra' => '',
+            ],
+            'rules' => array_merge(PageTypeSchema::defaultRules(), ['min_words' => 550, 'facts_required' => 2]),
+        ];
+    }
+
+    /** The data a brief of the content plan gives for this page type. The facts stay open: only the company knows them. */
+    public static function fromIdea(string $title, array $brief): array
+    {
+        return ['topic' => $title, 'search' => $brief['searches'][0]['term'] ?? '', 'points' => implode("\n", $brief['sections'] ?? []), 'questions' => implode("\n", $brief['questions'] ?? [])];
     }
 
     private static function blank(): array

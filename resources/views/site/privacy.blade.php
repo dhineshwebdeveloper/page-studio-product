@@ -1,0 +1,15 @@
+<x-layouts.site title="Privacy policy | Intelligent Page Studio" description="Which data Intelligent Page Studio keeps, why, and who else receives it." :draft="! $legal" :mail="$mail">
+    <article class="prose alone">
+        <h1>Privacy policy</h1>
+        @unless ($legal)<p class="flag">This is a draft. The responsible company, its hosting provider and the storage times still have to be filled in, and a lawyer should read it before the service is sold.</p>@endunless
+        <h2>Who is responsible</h2><p>{{ $legal ?: '[company name]' }}, {{ config('studio.legal_address') ?: '[address]' }}. @if ($mail) Write to <a href="mailto:{{ $mail }}">{{ $mail }}</a>. @endif</p>
+        <h2>What we keep</h2>
+        <ul><li><b>Your account:</b> name, email address, a protected form of your password, and your 2-step sign-in if you use it.</li><li><b>Your workspace:</b> company name, team, data rows, page types, texts, comments, SEO reports and a list of who did what.</li><li><b>Your connections:</b> keys and passwords of the services you connect, stored encrypted.</li><li><b>Sign-ins:</b> your IP address and browser, for as long as your session lasts.</li><li><b>Payment:</b> your plan and its dates. Card details are typed at Stripe or Razorpay and never reach us.</li></ul>
+        <h2>Why</h2><p>To run the service you signed up for, to keep it safe, and to bill you. We do not sell data and show no advertising.</p>
+        <h2>Who else receives data</h2>
+        <ul><li><b>Google's search suggestions</b> receive the product or service and the place of a page, for example "boiler repair leeds", to learn what people ask. No name or account is sent with it.</li><li><b>The AI service you connect</b> receives the row, your instructions and the text of the page it writes or improves. For image texts it receives the image, for advice also your search numbers, and for AI answers the questions you wrote.</li><li><b>Your website</b> receives the pages you publish.</li><li><b>Google, Semrush and Ahrefs</b>, if you connect them, receive the address of your website. Semrush and Ahrefs also receive those of your competitors, and Google Maps your searches and the place of your company.</li><li><b>Stripe or Razorpay</b> receives the owner's email address and what is needed for the payment.</li><li><b>Our hosting and email provider:</b> [name and country].</li></ul>
+        <h2>Cookies</h2><p>Only those that are needed: one keeps you signed in and one protects the forms. There is no tracking and no analytics.</p>
+        <h2>How long</h2><p>As long as you have an account. Deleting a workspace closes it for everyone at once; its keys and sign-ins are erased at once and its data after {{ config('studio.keep_deleted_days') }} days. You can delete your own account under Your profile.</p>
+        <h2>Your rights</h2><p>You can ask to see, correct, receive or delete your personal data, and complain to the data protection authority of your country.</p>
+    </article>
+</x-layouts.site>

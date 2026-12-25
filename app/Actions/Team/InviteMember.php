@@ -2,6 +2,7 @@
 
 namespace App\Actions\Team;
 
+use App\Billing\Billing;
 use App\Enums\Role;
 use App\Models\ActivityLog;
 use App\Models\User;
@@ -27,10 +28,14 @@ class InviteMember
 
         $invite = $workspace->invitations()->firstOrNew(['email' => $email]);
         $isNew = ! $invite->exists;
+        if ($isNew && Billing::membersFull($workspace)) {
+            throw ValidationException::withMessages(['email' => 'Your plan has no room for more people. Remove someone, or take a larger plan.']);
+        }
         $invite->role = $role;
         $invite->invited_by = $by->id;
         $token = $invite->refreshToken();
         $invite->save();
+        $invite->plainToken = $token;
 
         Notification::route('mail', $email)->notify(new WorkspaceInvite($invite, $token));
 

@@ -1,8 +1,10 @@
 <?php
 
+use App\Http\Middleware\SetCurrentWorkspace;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Routing\Middleware\SubstituteBindings;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -11,13 +13,17 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Signed by the payment service instead.
+        $middleware->validateCsrfTokens(except: ['webhooks/*']);
+        // A new password signs out every other browser.
+        $middleware->authenticateSessions();
         $middleware->alias([
-            'workspace' => \App\Http\Middleware\SetCurrentWorkspace::class,
+            'workspace' => SetCurrentWorkspace::class,
         ]);
         // The workspace must be known before route models ({pageType}) are looked up: they are filtered by it.
         $middleware->prependToPriorityList(
-            before: \Illuminate\Routing\Middleware\SubstituteBindings::class,
-            prepend: \App\Http\Middleware\SetCurrentWorkspace::class,
+            before: SubstituteBindings::class,
+            prepend: SetCurrentWorkspace::class,
         );
     })
     ->withExceptions(function (Exceptions $exceptions): void {

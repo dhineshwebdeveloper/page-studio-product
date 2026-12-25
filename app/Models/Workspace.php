@@ -17,9 +17,11 @@ class Workspace extends Model
 
     protected $fillable = ['name', 'timezone'];
 
+    protected $attributes = ['seo' => null];
+
     protected function casts(): array
     {
-        return ['trial_ends_at' => 'datetime'];
+        return ['trial_ends_at' => 'datetime', 'seo' => 'array'];
     }
 
     /** The ULID goes in public_id only; the numeric id stays the primary key. */

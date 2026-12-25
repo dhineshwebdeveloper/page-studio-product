@@ -5,29 +5,7 @@ use App\Livewire\PageTypes\Editor;
 use App\Livewire\PageTypes\Index;
 use App\Models\ActivityLog;
 use App\Models\PageType;
-use App\Models\User;
-use App\PageTypes\PageTypeSchema;
-use App\PageTypes\Starters;
-use App\Support\CurrentWorkspace;
 use Livewire\Livewire;
-
-function actAs(User $user): User
-{
-    test()->actingAs($user);
-    app(CurrentWorkspace::class)->set($user->currentWorkspace, $user->roleIn($user->currentWorkspace));
-
-    return $user;
-}
-
-function makeType(User $owner, string $starter = 'service_city'): PageType
-{
-    return app(CurrentWorkspace::class)->run($owner->currentWorkspace, function () use ($starter) {
-        $t = new PageType(PageTypeSchema::normalize(Starters::get($starter)));
-        $t->save();
-
-        return $t;
-    });
-}
 
 it('shows the starters to an owner with no page types', function () {
     $this->actingAs(owner())->get('/page-types')->assertOk()

@@ -24,6 +24,12 @@
             </div>
             <button class="btn primary" type="submit" style="height:40px" wire:loading.attr="disabled" wire:target="invite">Send invite</button>
         </form>
+        @if ($link)
+            <div class="notice ok" style="margin-top:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap" role="status" x-data="{ done: false }">
+                <span style="flex:1 1 300px;min-width:0">{{ \App\Support\Mailing::isOff() ? 'Email is not set up on this server, so nothing was sent. Give them this link:' : 'The email is on its way. You can also send this link yourself; it works only for that email address:' }}<br><span class="mono" style="overflow-wrap:anywhere;font-size:13px">{{ $link }}</span></span>
+                <button type="button" class="btn" @click="navigator.clipboard?.writeText(@js($link)).then(() => { done = true; setTimeout(() => done = false, 2000) })"><span x-text="done ? 'Copied' : 'Copy link'">Copy link</span></button>
+            </div>
+        @endif
         <dl style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 24px;margin-top:16px" class="roles-help">
             @foreach ($roles as $r)
                 <div><dt style="font-weight:500">{{ $r->label() }}</dt><dd class="hint" style="margin:2px 0 0">{{ $r->description() }}</dd></div>
@@ -61,6 +67,7 @@
                         <td class="n">
                             @if ($canManage && ! $isOwner && $m->id !== $me)
                                 <button type="button" class="text-action neg" wire:click="removeMember({{ $m->id }})" wire:confirm="Remove {{ $m->name }} from this workspace?">Remove</button>
+                                @if ($myRole === \App\Enums\Role::Owner)<button type="button" class="text-action" wire:click="makeOwner({{ $m->id }})" wire:confirm="Make {{ $m->name }} the owner? You stay in the team as an admin, and only they can change this back.">Make owner</button>@endif
                             @elseif ($m->id === $me && ! $isOwner)
                                 <button type="button" class="text-action neg" wire:click="leave" wire:confirm="Leave this workspace? You will need a new invite to come back.">Leave</button>
                             @endif

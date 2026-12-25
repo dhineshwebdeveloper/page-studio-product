@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Workspace;
 
+use App\Livewire\Concerns\LimitsUse;
 use App\Models\ActivityLog;
 use App\Models\Workspace;
 use DateTimeZone;
@@ -14,6 +15,8 @@ use Livewire\Component;
 #[Layout('components.layouts.plain')]
 class Create extends Component
 {
+    use LimitsUse;
+
     public string $name = '';
 
     public string $timezone = 'UTC';
@@ -25,6 +28,9 @@ class Create extends Component
             'timezone' => ['required', Rule::in(DateTimeZone::listIdentifiers())],
         ]);
 
+        if ($this->tooOften('new-workspace', 10, 86400)) {
+            return null;
+        }
         $user = auth()->user();
         $workspace = Workspace::createFor($user, trim($data['name']), $data['timezone']);
         ActivityLog::record('workspace.created', "Created the workspace {$workspace->name}", [], $workspace, $user);

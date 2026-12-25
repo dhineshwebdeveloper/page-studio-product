@@ -15,6 +15,9 @@ class WorkspaceInvitation extends Model
 {
     public const DAYS_VALID = 7;
 
+    /** Known only in the moment the invite is made. */
+    public ?string $plainToken = null;
+
     protected $fillable = ['email', 'role'];
 
     protected function casts(): array

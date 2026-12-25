@@ -107,6 +107,7 @@ describe('rule checker', function () {
             'meta_title' => 'Boiler repair in Leeds | Northwind',
             'meta_description' => 'Gas Safe boiler repair across Leeds, from Headingley to Roundhay.',
             'sections' => [
+                'short' => $para,
                 'intro' => $para,
                 'local' => $para.' Hard water in Leeds causes limescale in boilers.',
                 'process' => ['You call.', 'We visit.', 'We find the fault.', 'We repair it.', 'We test it.'],
@@ -173,7 +174,7 @@ describe('rule checker', function () {
             ->and(RuleChecker::usesFact('We fix boilers.', 'Hard water across parts of Leeds causes limescale in boilers'))->toBeFalse();
 
         $page = goodPage();
-        $page['sections']['local'] = $page['sections']['intro'] = str_repeat('We repair boilers of every make for homes and offices. ', 20);
+        $page['sections']['short'] = $page['sections']['local'] = $page['sections']['intro'] = str_repeat('We repair boilers of every make for homes and offices. ', 20);
         $page['sections']['why'] = ['Friendly team.', 'Clear prices.', 'Tidy work.', 'Local people.'];
         expect(issues($page))->toHaveKey('facts');
     });

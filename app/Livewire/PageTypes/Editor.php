@@ -2,6 +2,7 @@
 
 namespace App\Livewire\PageTypes;
 
+use App\Data\RowData;
 use App\Models\ActivityLog;
 use App\Models\PageType;
 use App\PageTypes\PageTypeSchema;
@@ -105,6 +106,9 @@ class Editor extends Component
         $type->fill(array_intersect_key($clean, array_flip($changed)));
         $type->updated_by = auth()->id();
         $type->save();
+        if (array_intersect($changed, ['url_pattern', 'fields', 'seo', 'rules'])) {
+            RowData::refresh($type, app(CurrentWorkspace::class)->require()->name);
+        }
 
         $this->form = $this->formFrom($type);
         $this->savedHash = $this->hash();
@@ -112,7 +116,8 @@ class Editor extends Component
         if ($changed) {
             ActivityLog::record('page_type.updated', "Updated the page type {$type->name}", ['page_type' => $type->public_id, 'changed' => $changed, 'version' => $type->version]);
         }
-        $this->dispatch('notify', message: 'Saved.');
+        $online = in_array('url_pattern', $changed, true) ? $type->pages()->whereNotNull('live_revision')->count() : 0;
+        $this->dispatch('notify', message: $online ? "Saved. $online ".str('page')->plural($online).' already online keep the old address.' : 'Saved.');
     }
 
     #[Computed]

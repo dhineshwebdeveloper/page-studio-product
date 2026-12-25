@@ -5,13 +5,17 @@
     $user = auth()->user();
     $nav = [
         ['route' => 'dashboard', 'label' => 'Overview', 'icon' => 'home'],
-        ['route' => null, 'label' => 'Pages', 'icon' => 'pages'],
+        ['route' => 'pages', 'label' => 'Pages', 'icon' => 'pages'],
         ['route' => 'page-types', 'label' => 'Page types', 'icon' => 'types'],
-        ['route' => null, 'label' => 'Data', 'icon' => 'data'],
-        ['route' => null, 'label' => 'Websites', 'icon' => 'sites'],
+        ['route' => 'data', 'label' => 'Data', 'icon' => 'data'],
+        ['route' => 'sites', 'label' => 'Websites', 'icon' => 'sites'],
+        ['route' => 'google', 'label' => 'Google results', 'icon' => 'search'],
+        ['route' => 'seo', 'label' => 'SEO', 'icon' => 'review'],
     ];
     $workspaceNav = [
         ['route' => 'team', 'label' => 'Team', 'icon' => 'team'],
+        ['route' => 'settings.ai', 'label' => 'AI keys', 'icon' => 'key'],
+        ...(auth()->user()?->can('billing.manage') ? [['route' => 'billing', 'label' => 'Billing', 'icon' => 'card']] : []),
         ['route' => 'activity', 'label' => 'Activity', 'icon' => 'activity'],
         ['route' => 'settings.workspace', 'label' => 'Settings', 'icon' => 'settings'],
     ];
@@ -23,11 +27,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title ? $title.' · ' : '' }}{{ config('app.name') }}</title>
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="48x48">
+    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
+    <meta name="theme-color" content="#f8eff0">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
 </head>
 <body>
 <div class="app" x-data="{ nav: false }" @keydown.escape.window="nav = false">
+    <div class="scrim" :class="{ open: nav }" @click="nav = false" aria-hidden="true"></div>
     <aside class="sidebar" :class="{ open: nav }" aria-label="Main">
         <div style="display:flex;align-items:center;justify-content:space-between">
             <a href="{{ route('dashboard') }}" class="brand"><x-mark /> <span>Intelligent<small>Page Studio</small></span></a>
@@ -41,7 +50,7 @@
                 <span style="flex:1;min-width:0"><span class="ws-name" style="display:block">{{ $ws->name }}</span><span class="ws-role">{{ $role?->label() }}</span></span>
                 <x-icon name="chevrons" style="width:14px;height:14px;color:var(--muted)"/>
             </button>
-            <div class="menu" x-show="open" x-cloak x-transition.opacity.duration.100ms>
+            <div class="menu" x-show="open" x-cloak x-transition.origin.top.duration.180ms>
                 <div class="meta">Workspaces</div>
                 @foreach ($userWorkspaces as $w)
                     <form method="POST" action="{{ route('workspaces.switch', $w) }}">@csrf
@@ -86,7 +95,7 @@
             <button type="button" @click="open = !open" :aria-expanded="open" aria-haspopup="true" aria-label="Account menu">
                 <span class="hide-sm" style="color:var(--muted)">{{ $user->name }}</span><x-person :user="$user" :size="28"/>
             </button>
-            <div class="menu right" x-show="open" x-cloak x-transition.opacity.duration.100ms>
+            <div class="menu right" x-show="open" x-cloak x-transition.origin.top.duration.180ms>
                 <div class="meta">{{ $user->email }}</div>
                 <a href="{{ route('profile') }}"><x-icon name="user" style="width:14px;height:14px"/> Your profile</a>
                 <div class="sep"></div>
@@ -96,14 +105,17 @@
     </header>
 
     <main class="sheet">
-        <div class="canvas">{{ $slot }}</div>
+        <div class="canvas">
+            @if ($ws && request()->routeIs('dashboard', 'pages', 'seo') && auth()->user()->can('workspace.manage') && ($off = \App\Support\Running::problem()))<p class="notice" role="status" style="margin-bottom:16px">{{ $off }}@if (app()->environment('local')) On this computer, open the start file of Page Studio again.@endif</p>@endif
+            {{ $slot }}
+        </div>
     </main>
 </div>
 
 <div x-data="{ msg: @js(session('status')), t: null }"
      x-init="if (msg) t = setTimeout(() => msg = null, 4000)"
      @notify.window="msg = $event.detail.message; clearTimeout(t); t = setTimeout(() => msg = null, 4000)">
-    <div class="toast" role="status" x-show="msg" x-text="msg" x-cloak x-transition.opacity></div>
+    <div class="toast" role="status" x-show="msg" x-text="msg" x-cloak x-transition.origin.bottom.duration.300ms></div>
 </div>
 @livewireScripts
 </body>

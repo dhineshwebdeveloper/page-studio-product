@@ -2,7 +2,14 @@
 
 namespace App\Livewire\Workspace;
 
+use App\Billing\Billing;
+use App\Billing\BillingException;
 use App\Models\ActivityLog;
+use App\Models\AiConnection;
+use App\Models\GoogleConnection;
+use App\Models\SeoConnection;
+use App\Models\Site;
+use App\Models\User;
 use App\Support\CurrentWorkspace;
 use DateTimeZone;
 use Illuminate\Validation\Rule;
@@ -46,8 +53,32 @@ class Settings extends Component
         $workspace = app(CurrentWorkspace::class)->require();
         $this->validate(['confirmName' => ['required', Rule::in([$workspace->name])]], ['confirmName.in' => 'Type the workspace name exactly to delete it.']);
 
+        // Stop the payments first. If that fails the workspace stays, so nobody pays for something that is gone.
+        $sub = Billing::subscription();
+        if ($sub?->is_good) {
+            try {
+                $sub->gatewayClient()->cancel($sub, true);
+            } catch (BillingException $e) {
+                $this->addError('confirmName', 'The plan could not be cancelled, so nothing was deleted. '.$e->getMessage());
+
+                return null;
+            }
+        }
+
+        if ($sub && ! $sub->is_good) {
+            try {
+                $sub->gatewayClient()->cancel($sub, true); // An unpaid one must not start later.
+            } catch (BillingException) {
+                // It was over already.
+            }
+        }
+
+        // Keys and sign-ins go now; the rest follows after some days (routes/console.php).
+        foreach ([AiConnection::class, Site::class, GoogleConnection::class, SeoConnection::class] as $secrets) {
+            $secrets::query()->delete();
+        }
         ActivityLog::record('workspace.deleted', "Deleted the workspace {$workspace->name}");
-        \App\Models\User::where('current_workspace_id', $workspace->id)->update(['current_workspace_id' => null]);
+        User::where('current_workspace_id', $workspace->id)->update(['current_workspace_id' => null]);
         $workspace->members()->detach();
         $workspace->delete();
 
